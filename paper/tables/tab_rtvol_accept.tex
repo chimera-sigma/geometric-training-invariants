@@ -1,0 +1,28 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+Metric & Mean & 95\% CI \\
+\midrule
+Round-trip (reverse-map) & 8.876e-04 & [8.236e-04, 9.516e-04] \\
+Round-trip (NEG-dt) & 1.520e-04 & [1.156e-04, 1.884e-04] \\
+$\Omega$-invariance error & 2.550e-03 & [2.378e-03, 2.722e-03] \\
+Euclidean log-volume ratio & 1.637e+00 & [-6.947e-01, 3.970e+00] \\
+Cap engagement (train frac.) & 0 & [0, 0] \\
+BN drift (max $\Delta$) & 0 & [0, 0] \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Acceptance summary at small $\mathrm{d}t$.} 
+Mean $\pm$ 95\% CI across seeds for round-trip error (both reverse-map and NEG-dt variants),
+paired-subspace $\Omega$-invariance error, Euclidean log-volume ratio on the same subspace (supportive, not gated),
+training cap engagement (fraction of steps with cap trigger), and BN drift (max running-statistics change; $=0$ for BN-freeze).
+Acceptance thresholds used in text: round-trip $\le 2\times 10^{-4}$ (secondary line at $5\times 10^{-4}$ shown in Fig.~\ref{fig:accept_probes})
+and $\Omega$-error $\le 5\times 10^{-3}$.}
+\label{tab:rtvol_accept_v2}
+\end{table}
+
+
+
+
+

@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Tail-median $|\Delta H|$ under ResNet-18 @ $\mathrm{d}t=0.0025$ (train), aggregated over seeds.}
+\label{tab:bn_groups_dt0025}
+\begin{tabular}{lccc}
+\toprule
+Normalization & Mean $\pm$ 95\% CI & $n$ & Notes\\
+\midrule
+ResNet-18 GN (32g) & 0.0408 [ 0.0331, 0.0486 ] & 3 & \\
+ResNet-18 BN-freeze & 0.0610 [ 0.0489, 0.0732 ] & 3 & \\
+ResNet-18 BN (live) & 0.0833 [ 0.0716, 0.0950 ] & 3 & BN drift median=728.5\\
+\bottomrule
+\end{tabular}
+\vspace{0.5ex}\footnotesize BN (live) shows large BN-state drift; BN-freeze and GN are stationary.
+\end{table}
+
+
+
+

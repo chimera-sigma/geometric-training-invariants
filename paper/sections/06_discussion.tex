@@ -1,0 +1,87 @@
+﻿\section{Discussion}
+
+\paragraph{Positioning.} This paper \emph{characterizes} a quasi-symplectic training regime and provides probes to detect it; it does not claim universal superiority over first-order methods, which occupy a different, dissipative regime and are typically cheaper per step. Whether the geometric properties justify the per-step overhead depends on task requirements and is deferred to follow-on work.
+
+We interpret the GN/BN-freeze behavior as \emph{quasi-symplectic} dynamics under small-$\mathrm{d}t$ leapfrog:
+trajectories are nearly time-symmetric, locally volume-preserving in phase-space, and exhibit low
+modified-energy drift. By contrast, \textbf{BN(train)} injects a batch-coupled, history-dependent
+normalization field that destroys these properties, the training map is no longer reversible in
+$(\theta,p)$ unless the batch micro-state is included. This causal picture is certified by the
+acceptance probes at small $\mathrm{d}t$ (Fig.~\ref{fig:accept_probes}; Table~\ref{tab:rtvol_accept}):
+when probes run in \texttt{eval} mode, all three conditions pass the structural gates (Table~\ref{tab:rtvol_accept}); 
+however, during actual training \textbf{BN(train)} exhibits non-zero BN-state drift and amplified 
+energy drift relative to GN/BN-freeze (Fig.~\ref{fig:bn_groups_dt0025}), consistent with a 
+batch-coupled, non-autonomous map that breaks geometric structure outside the eval-mode probe context. 
+The BN-drift sentry reports near-zero motion only in BN-freeze (and trivially GN), confirming 
+stationarity of the map.
+
+\paragraph{Why BN breaks geometry, and GN/BN-freeze restore it.}
+BN(train) updates $(\mu,\sigma)$ from each mini-batch, making the update rule path- and order-dependent;
+time-reversal therefore requires replaying the exact batch sequence. Replacing BN with GN (no batch coupling) or
+calibrating then freezing BN removes this moving field and restores a fixed map; the leapfrog discretization
+then expresses its conservative character: reversibility improves, $|\Delta H|$ falls, and the small-$\mathrm{d}t$
+band exhibits low-drift, near-reversible behavior.
+
+\paragraph{Mechanism check: BN momentum dose-response (Phase~3).}
+Running the probes with BN in \texttt{train} mode and sweeping the running-stat EMA decay yields a graded,
+monotonic stabilization: as decay increases (slower statistics), \emph{NEG-$\mathrm{d}t$} and $\varepsilon_\Omega$
+decrease toward the stationary GN/BN-freeze baseline, and drift magnitude falls (Fig.~\ref{fig:phase3};
+Table~\ref{tab:phase3_summary}). This dose-response is direct evidence that batch coupling causally degrades the
+geometric structure.
+
+\paragraph{Mass scaling as a structural check.}
+We quantify mass sensitivity via the drift magnitude $D(M)$ (tail-median $|\Delta H|$) and the log-log
+\emph{mass-slope} $\alpha(\mathrm{d}t)=\big[\log D(2.0)-\log D(0.5)\big]/\log 4$ aggregated with bootstrap
+CIs. Across ResNet-18, $D(M)$ separates systematically even where the signed-drift zero $\,dt_{\mathrm{zero}}$
+is horizon-insensitive; in SimpleCNN (no BN), $\,dt_{\mathrm{zero}}\propto\sqrt{M}$ as predicted. Where the
+zero-crossing is masked (short horizon), longer horizons and/or complementary observables (e.g., momentum norms,
+drift variance, spectral diagnostics) should unmask mass effects.
+
+\paragraph{Why $dt_{\text{zero}}$ fails to scale in ResNet-18.}
+The separable-flow prediction $dt_{\text{zero}}\propto\sqrt{M}$ assumes a Hamiltonian that factorizes as
+$H(\theta,p)=K(p)+V(\theta)$. Residual connections in ResNet-18 introduce effective $\theta$--$p$
+coupling, producing a non-separable Hamiltonian for which the leapfrog split is no longer structure-optimal.
+In such settings $dt_{\text{zero}}$ need not follow $\sqrt{M}$ scaling even when the drift magnitude
+$D(M)$ separates cleanly. The observed horizon-insensitivity in ResNet-18 is therefore consistent
+with non-separability rather than a probe failure; longer horizons or implicit midpoint
+(Gauss--Legendre) splittings are expected to recover the canonical scaling.
+
+\paragraph{Limits and scope.}
+Our claims are \emph{local} in step size and horizon. The quasi-symplectic band is a narrow small-$\mathrm{d}t$
+regime where leapfrog's truncation ($\propto\mathrm{d}t^{3}$), minibatch diffusion ($\propto\mathrm{d}t^{2}\sigma^{2}$),
+and weak damping ($\propto\gamma\,\mathrm{d}t$) balance at leading order; outside this window, drift grows and
+reversibility degrades. The $\Omega$-invariance is computed on a finite paired-subspace and via finite differences,
+so it is a \emph{diagnostic} (not a formal proof) but it aligns with reversibility and drift.
+Euclidean log-volume is reported for intuition and is not gated. Importantly, the acceptance gate
+(NEG-$\mathrm{d}t$, $\varepsilon_\Omega$ thresholds, cap$=0$, BN-drift$=0$) defines the \emph{experimental manifold}
+in which the map is interpretable; it does not encode the downstream effects (e.g., negative drift slope or
+mass scaling).
+
+\paragraph{Contrast with first-order methods and computational cost.}
+First-order optimizers (SGD/Adam/AdamW) are dissipative by design (irreversible, volume-contracting, positive
+drift slopes) and are typically $2$-$3\times$ cheaper per step than leapfrog. Leapfrog can access a quasi-conservative
+regime with reversibility, local volume preservation, and low drift. Our probes discriminate these regimes; we do not
+claim universal superiority. Whether the geometric properties justify the per-step overhead depends on task requirements,
+and is deferred to follow-on work.
+
+\paragraph{Non-separable flows (integrator scope).}
+Our instrumentation analyzes regimes where the effective training Hamiltonian can be treated as separable for control.
+For fully non-separable $H(\theta,p)$ with strong $\theta$-$p$ coupling, explicit separable splittings (e.g., leapfrog)
+are no longer structure-optimal; \emph{implicit midpoint} or specialized non-separable splittings are preferable.
+A systematic comparison is beyond our scope here.
+
+\paragraph{Experimental best practices.}
+(1) \textbf{Make the map stationary} before geometry-sensitive sweeps (calibrate-then-freeze BN or use GN);
+(2) \textbf{Gate small-$\mathrm{d}t$ runs} with fast acceptance probes (NEG-$\mathrm{d}t$ + $\Omega$) before large grids;
+(3) \textbf{Choose $\mathrm{d}t$ near $dt_{\mathrm{zero}}$} when present to minimize drift and cap engagement; and
+(4) \textbf{Treat training as trajectory design}: stability and scaling follow from the geometry of the path, not only the endpoint.
+
+\paragraph{Reproducibility.}
+All probes (NEG-$\mathrm{d}t$, $\Omega$-invariance), the BN-drift sentry, and manifest logging (including resolved
+probe BN mode) are implemented in our patched trainer and used to produce the acceptance and Phase~3 assets.\footnote{See the
+patched \texttt{train\_symplectic\_rtvol.py} for the reversible-test context and probes.}
+
+\paragraph{Takeaway.}
+Under small-$\mathrm{d}t$ leapfrog, neural training admits a quasi-symplectic regime, unless BN(train) destroys it.
+Freezing or cross-batch normalization restores the geometry, and the \emph{trajectory}--not just the minimum, becomes
+the object of study.

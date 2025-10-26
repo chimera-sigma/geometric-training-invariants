@@ -1,0 +1,57 @@
+\section{Introduction}
+
+Training in deep neural networks is ordinarily modeled as a dissipative stochastic process.
+Here we take the complementary view: under an appropriate discretization, the same dynamics
+expose a \emph{quasi-conservative} structure. \PaperAcite{} reported an \emph{anti-dissipative}
+band in the small-$\dt$ regime in which the tail-median $|\Delta H|$ decreased with step size
+(fitted slope $\approx -0.080$; the 95\% CI spans zero), together with a $\sim$6-order gap in
+round-trip reversibility for leapfrog versus an Euler-like update.\footnote{See \PaperA{}
+Fig.~1-2 for negative-slope and reversibility diagnostics; Fig.~3 for near-zero cap engagement.}
+In this work we move from \emph{phenomenon} to \emph{geometry}: by directly measuring
+(i) time-reversal symmetry, (ii) local symplecticity, and (iii) modified-energy drift, we show
+that the leapfrog training map behaves \emph{quasi-symplectically}--except when BatchNorm in
+training mode introduces batch-state coupling that renders the map non-autonomous (and
+non-invertible unless the batch micro-state is included).
+
+\begin{tcolorbox}[colback=white,colframe=black!15,boxrule=0.5pt]
+\textbf{Thesis.}
+With a structure-preserving leapfrog update at small step sizes and weak damping, neural
+training operates in a \emph{quasi-symplectic} band: trajectories are time-symmetric, nearly
+reversible, and exhibit low modified-energy drift.
+\textbf{BatchNorm (train mode)} couples updates to instantaneous batch statistics, breaking
+these properties; \textbf{GroupNorm} and \textbf{BN-freeze} remove this coupling and restore the
+quasi-symplectic behavior.
+Evidence comes from (i) a symmetric round-trip reversibility test (NEG-$\dt$),
+(ii) modified-energy drift, including the zero-crossing $dt_{\mathrm{zero}}$--and
+(iii) a \emph{paired-subspace $\Omega$-invariance} probe that checks $J^\top \Omega J \approx \Omega$.
+We also report the Euclidean log-volume (Gram) on that subspace as a supportive, but non-gated, diagnostic.
+\end{tcolorbox}
+
+\paragraph{Contributions.}
+(i) We operationalize \emph{symplectic structure in training} via three measurable invariants:
+reversibility (NEG-$\dt$), modified-energy drift, and local \emph{symplecticity} (paired-subspace
+$\Omega$-invariance); Euclidean log-volume on the same subspace provides supportive intuition.
+(ii) We show that \textbf{BN(train)} violates these invariants by introducing batch-coupled,
+history-dependent normalization; \textbf{GN} and \textbf{BN-freeze} restore near-symplectic behavior
+across ResNet-18 grids.
+(iii) We quantify \textbf{mass scaling of drift magnitude} $D(M)$ via a log-log \emph{mass-slope}
+$\alpha$ (with bootstrap CIs), and report $dt_{\mathrm{zero}}$ as a supportive observable: SimpleCNN
+(without BN) shows clean $\sqrt{M}$ scaling of $dt_{\mathrm{zero}}$, while ResNet-18 is horizon-insensitive
+on $dt_{\mathrm{zero}}$ but still exhibits robust separation in $D(M)$.
+
+\paragraph{Scope.}
+Our claims are \emph{local} in step size and horizon. We refer to the \emph{quasi-symplectic band}
+as the narrow small-$\dt$ regime in which (i) leapfrog's geometric truncation (scaling $\propto \dt^3$),
+(ii) minibatch diffusion (scaling $\propto \dt^2\sigma^2$), and (iii) weak damping (scaling $\propto \gamma\dt$)
+\emph{balance at leading order}, exposing a near-conservative core of the training flow: modified energy
+is nearly constant and the $\Omega$-invariance error on a random paired-subspace remains small.\footnote{\PaperA{}
+frames this balance as a heuristic scaling model rather than a first-principles derivation.}
+Outside this window, drift scaling is positive and reversibility degrades (\PaperA{} Fig.~1b), and the
+dynamics revert to the expected dissipative regime. For all analyses, we apply a structural acceptance
+gate (NEG-$\dt \le 2{\times}10^{-4}$, $\Omega$-error $\le 5{\times}10^{-3}$ \textit{(normalized; $q=16$)}, cap$=0$, BN-drift$=0$
+under GN/BN-freeze) to define the experimental manifold; the gate ensures interpretability but does not
+encode the effects we measure (e.g., negative drift slope or mass scaling).
+
+
+
+

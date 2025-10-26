@@ -1,0 +1,4 @@
+condition,mass,dt_zero,dt_min_abs,local_loglog_slope_abs_near_dt_zero,n_dt
+scnn_bn,0.5,0.004405167995105811,0.002,0.3487429050609143,6
+scnn_bn,1.0,0.002846853853002746,0.002,1.2173758565390662,6
+scnn_bn,2.0,,0.002,1.11326850568587,6

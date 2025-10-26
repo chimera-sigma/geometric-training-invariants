@@ -1,0 +1,97 @@
+﻿\section{Methods}
+\label{sec:methods}
+
+\paragraph{Task, data, and models.}
+We use CIFAR-10 ($50{,}000/10{,}000$ train/test), batch size $128$, and a single epoch per run.
+Architectures: \textbf{ResNet-18} (10-class head) and a \textbf{SimpleCNN} (3 conv blocks + MLP head, $\approx\!300$K params).
+Normalization conditions per architecture:
+\textbf{GN(32g)}, \textbf{BN(train)} (running statistics updated online), and
+\textbf{BN-freeze} (calibrate on a fixed no-aug stream, then freeze running mean/variance and affine $\gamma,\beta$ at train start).
+
+\paragraph{Integrator and mass.}
+Optimization uses a symmetric \textbf{leapfrog} (velocity-Verlet) update with small damping $\gamma$ and an \emph{energy cap} to guard against numerical blow-ups.
+We apply \textbf{layerwise mass preconditioning}; unless noted, $\gamma=10^{-3}$, cap multiplier $=50$, and mass warmup $=100$ steps.
+Mass scales $M\in\{0.5,1.0,2.0\}$.
+Step-size grids: $\mathrm{GN}:\,0.0010\text{-}0.0045$ (11 points);\,
+$\mathrm{BN\text{-}freeze}:\,0.0007\text{-}0.0045$ (dense);\,
+$\mathrm{BN(train)}:\,0.0010\text{-}0.0040$ (coarser).
+Seeds: $0\ldots 19$ for full grids (acceptance smoke tests use $0\ldots 2$).
+
+\paragraph{BN calibration and freezing (stationary map).}
+To remove non-stationarity from batch-coupled normalization, we:
+(i) run a \emph{calibration} pass (no grad) over a fixed, non-augmented CIFAR-10 stream (typically $50{,}000$ samples),
+(ii) set all BN layers to \texttt{eval()} and freeze affine parameters, and
+(iii) enforce a \emph{BN-drift sentry} that snapshots running mean/variance and asserts they do not change during training.
+This produces a fixed training map across the $\,\mathrm{d}t\,$ grid, enabling geometric interpretation of the dynamics.
+Implementation options (\texttt{-bn-calibrate}, \texttt{-bn-freeze}, \texttt{-bn-sentry}) are provided in the trainer.
+
+\paragraph{Probe BN mode (acceptance vs.\ mechanism).}
+Probe normalization mode is controlled by \texttt{-probe-bn-mode} $\in\{\texttt{eval},\texttt{train},\texttt{auto}\}$.
+Acceptance probes use \texttt{eval} (stationary stats) to isolate integrator geometry.
+Phase~3 BN-momentum sweeps use \texttt{train} to expose batch coupling in the probes.
+\texttt{auto} resolves to \texttt{eval} for GN/BN-freeze and \texttt{train} for BN(train).
+
+\paragraph{Reversibility probe (NEG-$\mathrm{d}t$ symmetry).}
+Given a fixed mini-batch stream and state $(\theta,p)$, we integrate $T$ leapfrog steps, flip momenta $p\!\rightarrow\!-p$,
+then integrate $T$ steps with $\mathrm{d}t\!\rightarrow\!-\mathrm{d}t$ (fallback) or with the optimizer's explicit reverse map (diagnostic).
+We report the \emph{normalized round-trip error}
+\[
+\NEGdt \;=\; \frac{\lVert \theta_{\text{rt}}-\theta_0\rVert_2}{\lVert \theta_0\rVert_2}\,,
+\]
+where $\theta_{\text{rt}}$ is the parameter vector after the round-trip.
+The probe runs inside a \emph{reversible test mode} that disables adaptive elements (mass updates, cap, damping) and uses \textbf{stationary normalization} (BN in \texttt{eval}).
+Probe option \texttt{-rt-check} and the reversible context are implemented in the trainer.
+
+\paragraph{Local symplecticity probe ($\Omega$-invariance).}
+We estimate the Jacobian $J$ of one training step in phase-space $(\theta,p)$ via finite differences
+on a random $q$-dimensional \emph{paired} basis $\{(\theta_i,p_i)\}_{i=1}^{q/2}$ (so $q$ is even).
+On this subspace we compute the \emph{normalized} $\Omega$-invariance error
+\[
+\varepsilon_\Omega \;=\; \frac{\lVert J^\top \Omega J - \Omega \rVert_F}{\sqrt{2q}}, \qquad
+\Omega=\begin{bmatrix} 0 & I \\[-2pt] -I & 0 \end{bmatrix}.
+\]
+(For the canonical symplectic form on a $2q$-dimensional paired subspace, $\lVert\Omega\rVert_F=\sqrt{2q}$.)
+We also report the Euclidean log-volume $\tfrac{1}{2}\log\det(J^\top J)$ on this subspace (informative but
+basis-dependent, thus not gated). Probe options \texttt{-vol-probe} (even $q$) and \texttt{-vol-eps}
+control subspace size and FD scale; the paired-basis construction and $\Omega$-error are implemented in the trainer.
+
+
+\paragraph{Energy telemetry and observables.}
+At each training step we log the modified energy $H$, per-step drift $\Delta H$, EMAs, cap engagement, and gradient norms.
+For each run, the primary stability observable is the \emph{tail-median} of $|\Delta H|$ over the last $20\%$ of iterations, denoted $D$.
+From the \emph{signed} drift series, we linearly interpolate the zero-crossing $\,\mathrm{d}t_{\text{zero}}$ (when present),
+record the \emph{pocket} location $\,\mathrm{d}t_{\min|\mathrm{drift}|}$,
+and estimate a local log-log slope of $|\Delta H|$ in a 5-point band around $\,\mathrm{d}t_{\text{zero}}$.
+\textbf{Mass scaling.} We quantify sensitivity via the \emph{mass-slope}
+\[
+\alpha(\mathrm{d}t) \;=\; \frac{\log D(M{=}2.0) - \log D(M{=}0.5)}{\log 4}\,,
+\]
+computed per $(\text{arch},\text{norm},\mathrm{d}t,\text{seed})$ and aggregated over seeds with bootstrap means and $95\%$ CIs.
+Here $D(M)$ is the tail-median $|\Delta H|$ at mass $M$.
+We report $\,\mathrm{d}t_{\text{zero}}$ as a supportive observable (clean in SimpleCNN; horizon-insensitive in ResNet-18).
+
+\paragraph{Probe implementation parameters.}
+All acceptance probes use the following settings unless noted: round-trip horizon $T=390$ steps (full epoch),
+paired-subspace dimension $q=16$ for $\Omega$-invariance checks, finite-difference step $\varepsilon=10^{-5}$,
+and random Gaussian subspace sampling with orthogonalization. These values balance computational cost with
+diagnostic sensitivity.
+
+\paragraph{Representativeness of the $\Omega$ probe.}
+We treat $\varepsilon_\Omega^{(q)}$ as a local diagnostic evaluated on a paired subspace of size $q$.
+Increasing $q$ or averaging over multiple random bases tightens the estimate at increased cost.
+In this paper we fix $q=16$ to balance the $O(q)$ Jacobian-probe cost with sensitivity; medians are
+aggregated across seeds to reduce variance. A systematic ablation in $q$ (and number of bases)
+is deferred to follow-on work.
+
+\paragraph{Acceptance gates (smoke tests and QC).}
+A configuration at small $\mathrm{d}t$ is \emph{accepted} when:
+(i) \textbf{NEG-$\mathrm{d}t$} $\le 2\times10^{-4}$,
+(ii) \textbf{$\Omega$-invariance} $\varepsilon_\Omega \le 5\times10^{-3}$ \textit{(normalized; $q=16$)},
+(iii) \textbf{Cap engagement} $\approx 0$, and
+(iv) \textbf{BN drift} $=0$ under stationary normalization (GN or BN-freeze).
+We summarize per-seed values and means $\pm 95\%$ CI; Euclidean log-volume is reported but not gated.
+
+\paragraph{Determinism and loaders.}
+All runs fix a PyTorch DataLoader generator seed, avoid persistent workers on Windows, and use \texttt{workers=0}.
+BN calibration uses a fixed, non-augmented stream; training uses standard CIFAR-10 augmentations (crop/flip).
+Metrics are recorded as JSONL with a manifest describing optimizer hyperparameters, BN calibration/freezing metadata (sample count and BN-buffer digest), determinism flags, and probe settings (including resolved probe BN mode).

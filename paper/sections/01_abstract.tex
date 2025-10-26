@@ -1,0 +1,26 @@
+\begin{abstract}
+We characterize a quasi\mbox{-}symplectic operating regime in neural network training by formalizing and validating
+three geometric probes that certify structure at small step size:
+(i) a symmetric round\mbox{-}trip test $\NEGdt$ (lower is better),
+(ii) a paired\mbox{-}subspace $\Omega$-invariance error $\varepsilon_\Omega$ (lower is better),
+and (iii) a stability observable given by the tail\mbox{-}median per\mbox{-}step modified\mbox{-}energy change
+$D=\mathrm{median}_{\text{last }20\%}|\Delta H|$ (lower is better).
+To ensure comparability, $\varepsilon_\Omega$ is normalized as
+$\lVert J^\top \Omega J - \Omega\rVert_F / \sqrt{2q}$ with $q=16$ (see Methods).
+
+Across ResNet\mbox{-}18 experiments, \textbf{GroupNorm (GN)} and
+\textbf{calibrate\mbox{-}then\mbox{-}freeze BN} satisfy all probes at small~$\dt$,
+while \textbf{BN(train)} fails—consistent with a batch\mbox{-}coupled, history\mbox{-}dependent map that
+breaks local reversibility and $\Omega$-invariance during training.
+A causal intervention that sweeps the BN running\mbox{-}statistics momentum (Phase~3)
+yields a clean dose\mbox{-}response: as the EMA decay increases (closer to frozen),
+$\NEGdt$ and $\varepsilon_\Omega$ improve and $D$ stabilizes.
+We further quantify mass sensitivity via $D(M)$ and a log\mbox{-}log mass\mbox{-}slope $\alpha(\dt)$;
+in a SimpleCNN (without BN), the supportive observable $dt_{\text{zero}}$ follows
+the expected $dt_{\text{zero}}\!\propto\!\sqrt{M}$ trend.
+
+Taken together, these results \emph{characterize} the anti\mbox{-}dissipative dynamics discovered in prior work
+by providing operational probes that certify near\mbox{-}reversibility, local symplecticity,
+and low drift in practice. The design and deployment implications for optimizers are
+deferred to subsequent work.
+\end{abstract}

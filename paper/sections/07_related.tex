@@ -1,0 +1,60 @@
+﻿\section{Related Work}
+
+\paragraph{Geometric numerical integration and modified energy.}
+Our framing draws on geometric numerical integration (GNI), where symplectic discretizations
+preserve a modified ("shadow") Hamiltonian and deliver long-time stability in oscillatory and
+Hamiltonian systems \cite{hairer2006gni}. Leapfrog/Verlet is canonical, with backward-error
+analysis explaining near-conservation of a modified energy over long horizons
+\cite{hairer2006gni,leimkuhler2016simulating}. We adopt this lens for training dynamics and use
+modified-energy drift as a primary observable (with $D=\text{tail-median}\,|\Delta H|$).
+
+\paragraph{quasi-symplectic Langevin splittings.}
+With weak damping ($\gamma>0$) and stochastic forcing, quasi-symplectic splittings for Langevin
+dynamics (e.g., BAOAB-type factorizations) preserve key geometric structure while controlling
+sampling bias \cite{leimkuhler2013rational,leimkuhler2016simulating}. Our small-$\dt$/weak-$\gamma$
+regime is precisely the window where these splittings exhibit near-reversible, low-drift behavior,
+which we operationalize via round-trip (NEG-$\dt$) and paired-subspace $\Omega$-invariance probes.
+
+\paragraph{SGD as SDE and stochastic modified equations.}
+A complementary line models minibatch training as a discretization of a stochastic differential
+equation, explaining stationary covariances and noise-induced regularization
+(e.g., \cite{mandt2017sgd,li2017stochastic}). Our measurements echo this view but emphasize
+\emph{geometric} invariants (time-symmetry and local symplecticity) rather than endpoint statistics.
+
+\paragraph{Normalization and batch coupling.}
+Batch Normalization (BN) \cite{ioffe2015batch} alters optimization geometry and stability
+\cite{santurkar2018bn} by tying updates to per-batch statistics, yielding a history-dependent
+(non-autonomous) map. GroupNorm and LayerNorm avoid this batch coupling
+\cite{wu2018group,ba2016layer}, and "calibrate-then-freeze" variants remove the moving-target
+effect during training (cf.\ Batch Renorm \cite{ioffe2017renorm}). Our results make this geometric:
+BN(train) degrades time symmetry and local volume preservation, while GN/BN-freeze restore a
+stationary map with low drift in the small-$\dt$ band.
+
+\paragraph{Reversible/invertible networks vs.\ reversible \emph{training}.}
+Invertible architectures (RevNets \cite{gomez2017revnet}, NICE/RealNVP/Glow
+\cite{dinh2015nice,dinh2017realnvp,kingma2018glow}) ensure reversibility of the \emph{forward model},
+not of the optimizer's \emph{training dynamics}. Our focus is orthogonal: we test whether the
+\emph{training step} behaves quasi-symplectically (reversible, locally symplectic) in a small-$\dt$
+band and how normalization affects that property.
+
+\paragraph{Symplectic learning and physics-informed architectures.}
+Hamiltonian Neural Networks \cite{greydanus2019hnn}, symplectic/ODE-based networks
+\cite{zhong2019sympnet,chen2018neuralode,haber2017stable} encode structure in the \emph{model}.
+We instead treat the \emph{optimizer} as a geometric integrator in parameter space, with probes
+(round-trip, paired-subspace $\Omega$-invariance) that instantiate classical GNI diagnostics in the
+training setting.
+
+\paragraph{Mass matrices and preconditioning.}
+Layerwise mass is analogous to preconditioning in Hamiltonian Monte Carlo
+\cite{neal2011mcmc,girolami2011rmhmc}: it rescales canonical time and reshapes stability
+regions. Our SimpleCNN results show $\dt_{\mathrm{zero}}\propto\sqrt{M}$ (clean canonical time
+rescaling), while ResNet-18 is horizon-insensitive in $\dt_{\mathrm{zero}}$ yet exhibits systematic
+separation in drift magnitude $D(M)$--quantified by the mass-slope $\alpha$.
+
+\paragraph{Scope: non-separable Hamiltonians and integrator choice.}
+Classical leapfrog/Verlet assumes a separable Hamiltonian $H(p,\theta)=T(p)+V(\theta)$ for its
+split flow. For fully non-separable $H(\theta,p)$ with strong $\theta$-$p$ coupling, explicit
+separable splittings lose structure-optimality; implicit midpoint (Gauss-Legendre) or
+specialized non-separable splittings are preferable \cite{hairer2006gni,leimkuhler2016simulating}.
+A systematic comparison is orthogonal to our goal here (characterizing training-time invariants),
+and we defer it to future work.

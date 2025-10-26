@@ -1,0 +1,34 @@
+\begin{table}[t]
+\centering
+\caption{Reversibility summary across normalization conditions. $dt\_{\mathrm{zero}}$ is the zero-crossing of signed drift; $dt\_{\min\,|drift|}$ is the pocket location.}
+\label{tab:dtzero}
+\sisetup{round-mode=places,round-precision=6,table-number-alignment = center}
+\begin{tabular}{l S[table-format=1.1] S S S}
+\toprule
+Condition & {$M$} & {$dt\_{\mathrm{zero}}$} & {$dt\_{\min\,|drift|}$} & {slope$\_{\log\!\log}$} \\
+\midrule
+resnet18\_bn & 0.5 & 0.002531 & 0.0010 & 0.256436 \\
+ & 1.0 & 0.001121 & 0.0010 & 0.429559 \\
+ & 2.0 & 0.001083 & 0.0010 & 0.490155 \\
+\midrule
+resnet18\_bnfreeze200 & 0.5 & 0.000864 & 0.0007 & 0.313591 \\
+ & 1.0 & 0.000844 & 0.0010 & -0.008338 \\
+ & 2.0 & 0.000745 & 0.0007 & 0.245443 \\
+\midrule
+resnet18\_gn32 & 0.5 & 0.001166 & 0.0012 & 0.182695 \\
+ & 1.0 & 0.001048 & 0.0010 & 0.687873 \\
+ & 2.0 & 0.001134 & 0.0014 & -1.132329 \\
+\midrule
+scnn\_bn & 0.5 & 0.004405 & 0.0020 & 0.348743 \\
+ & 1.0 & 0.002847 & 0.0020 & 1.217376 \\
+ & 2.0 & NaN & 0.0020 & 1.113269 \\
+\midrule
+scnn\_nobn & 0.5 & 0.001568 & 0.0030 & -0.228708 \\
+ & 1.0 & 0.002216 & 0.0045 & -0.194897 \\
+ & 2.0 & 0.003202 & 0.0045 & -0.171385 \\
+\midrule
+\bottomrule
+\end{tabular}
+\end{table}
+
+

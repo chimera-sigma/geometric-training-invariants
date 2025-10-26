@@ -1,0 +1,131 @@
+﻿\documentclass[11pt]{article}
+
+% ----- Page + fonts -----
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{textcomp}
+\PassOptionsToPackage{final,expansion=false}{microtype} % single canonical options
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% Robust spacing to avoid overfulls
+\emergencystretch=2em
+
+% ----- Math + tables -----
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\sisetup{
+  detect-all,
+  reset-text-series = false,
+  text-series-to-math = true,
+  reset-text-family = false,
+  text-family-to-math = true
+}
+
+% ----- Graphics + floats -----
+\usepackage{graphicx}
+\graphicspath{{./figs/}}
+\usepackage{float}
+\usepackage{placeins}
+
+% ----- Color & boxed environments (for intro tcolorbox) -----
+\usepackage[dvipsnames]{xcolor}
+\usepackage[most]{tcolorbox}
+\tcbset{colback=white, colframe=black!15, boxrule=0.5pt}
+
+% Make TeX find section/table sources deterministically
+\makeatletter
+\def\input@path{{./}{./sections/}{./tables/}} % avoid shadowing by stale addon paths
+\makeatother
+
+% ----- Unicode safety for smart punctuation -----
+\DeclareUnicodeCharacter{2013}{--}         % – en-dash
+\DeclareUnicodeCharacter{2014}{---}        % — em-dash
+\DeclareUnicodeCharacter{00D7}{\(\times\)} % ×
+\DeclareUnicodeCharacter{2018}{`}          % ‘
+\DeclareUnicodeCharacter{2019}{'}          % ’
+\DeclareUnicodeCharacter{201C}{``}         % “
+\DeclareUnicodeCharacter{201D}{''}         % ”
+\DeclareUnicodeCharacter{2212}{-}          % − minus
+
+% ----- Links + cross-references -----
+\usepackage{hyperref}
+\hypersetup{
+  hidelinks=true,
+  pdfauthor={M. Axel Giebelhaus},
+  pdftitle={Geometric Invariants of Neural Network Training: Certifying Quasi-Symplectic Dynamics}
+}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\crefname{section}{section}{sections}
+\Crefname{section}{Section}{Sections}
+
+% Hyphenation exceptions (letters only; no digits)
+\hyphenation{sta-tion-ary mini-batch sym-plec-ti-ci-ty sym-plec-tic-i-ty Res-Net}
+
+% ---- Your macros ----
+\input{macros} % (\dt, \NEGdt, \eOmega, etc.)
+
+% ===== Title block (define BEFORE \begin{document}) =====
+\title{Geometric Invariants of Neural Network Training:\\
+Certifying Quasi-Symplectic Dynamics}
+
+\author{M.~Axel~Giebelhaus\\
+Beech~Mountain,~USA\\
+\texttt{axel@chisi.ai}}
+
+\date{} % leave blank to match Paper A; or use \date{October 25, 2025}
+
+\begin{document}
+
+% --- Title page (Paper A style) ---
+\begin{titlepage}
+  \maketitle
+  \thispagestyle{empty}
+\end{titlepage}
+
+% --- Abstract ---
+\input{sections/01_abstract}
+
+% ----- Main sections -----
+\input{sections/02_introduction}
+\input{sections/03_framework}
+\input{sections/04_methods}
+\input{sections/05_results}
+
+% (Legacy tables only if they actually exist)
+\input{tables/dt_zero_summary}
+\input{tables/mass_ratios}
+
+\input{sections/06_discussion}
+\input{sections/07_related}
+\input{sections/08_conclusion}
+
+% ----- Bibliography -----
+\bibliographystyle{plain}
+\bibliography{biblio/references}
+
+% ----- Optional Appendix -----
+%\clearpage
+%\appendix
+%\section*{Appendix: Legacy Drift-vs-\texorpdfstring{$dt$}{dt} Plots (Optional)}
+%
+%\begin{figure}[H]
+%  \centering
+%  % (Omitted; source PNGs not in repo)
+%  \fbox{\parbox{.85\linewidth}{\centering Plot omitted: PNGs not present in this bundle.}}
+%  \caption{ResNet-18: absolute drift vs.\ $dt$ (plot omitted; source files unavailable).}
+%  \label{fig:absdrift-r18}
+%\end{figure}
+%
+%\begin{figure}[H]
+%  \centering
+%  \includegraphics[width=.85\linewidth]{figs/fig_abs_drift_scnn_nobn.png}\par\vspace{0.6em}
+%  \includegraphics[width=.85\linewidth]{figs/fig_abs_drift_scnn_bn.png}
+%  \caption{SimpleCNN: absolute drift vs.\ $dt$ for no-BN and BN.}
+%  \label{fig:absdrift-scnn}
+%\end{figure}
+
+
+\end{document}

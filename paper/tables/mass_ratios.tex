@@ -1,0 +1,34 @@
+\begin{table}[t]
+\centering
+\caption{$dt\_{\mathrm{zero}}$ mass ratios relative to $M{=}1$. Values near $\sqrt{M}$ indicate ideal scaling in SimpleCNN without BN.}
+\label{tab:massratios}
+\sisetup{round-mode=places,round-precision=3,table-number-alignment = center}
+\begin{tabular}{l S[table-format=1.1] S}
+\toprule
+Condition & {$M$} & {$dt\_{\mathrm{zero}}(M)/dt\_{\mathrm{zero}}(1)$} \\
+\midrule
+resnet18\_bn & 0.5 & 2.258 \\
+ & 1.0 & 1.000 \\
+ & 2.0 & 0.966 \\
+\midrule
+resnet18\_bnfreeze200 & 0.5 & 1.024 \\
+ & 1.0 & 1.000 \\
+ & 2.0 & 0.883 \\
+\midrule
+resnet18\_gn32 & 0.5 & 1.112 \\
+ & 1.0 & 1.000 \\
+ & 2.0 & 1.082 \\
+\midrule
+scnn\_bn & 0.5 & 1.547 \\
+ & 1.0 & 1.000 \\
+ & 2.0 & NaN \\
+\midrule
+scnn\_nobn & 0.5 & 0.708 \\
+ & 1.0 & 1.000 \\
+ & 2.0 & 1.445 \\
+\midrule
+\bottomrule
+\end{tabular}
+\end{table}
+
+

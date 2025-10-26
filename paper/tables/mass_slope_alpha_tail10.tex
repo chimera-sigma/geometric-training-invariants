@@ -1,0 +1,36 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lllcc}
+\toprule
+Arch & Norm & $dt$ & $n_{\mathrm{seeds}}$ & $\alpha$ (95\% CI) \\
+\midrule
+resnet18 & bn & 0.001 & 3 & -0.08 [-0.30, 0.20] \\
+resnet18 & gn & 0.001 & 3 & 0.08 [-0.14, 0.34] \\
+resnet18 & bn & 0.0011 & 3 & -0.20 [-0.32, -0.11] \\
+resnet18 & gn & 0.0011 & 3 & 0.06 [-0.29, 0.26] \\
+resnet18 & bn & 0.0012 & 3 & 0.13 [-0.11, 0.28] \\
+resnet18 & gn & 0.0012 & 3 & -0.18 [-0.49, 0.15] \\
+resnet18 & bn & 0.0013 & 3 & -0.33 [-0.58, -0.15] \\
+resnet18 & gn & 0.0013 & 10 & -0.33 [-0.50, -0.18] \\
+resnet18 & bn & 0.0014 & 10 & -0.07 [-0.19, 0.07] \\
+resnet18 & gn & 0.0014 & 3 & -0.07 [-0.24, 0.11] \\
+resnet18 & bn & 0.0015 & 3 & -0.10 [-0.24, 0.13] \\
+resnet18 & gn & 0.0015 & 3 & 0.11 [-0.15, 0.32] \\
+resnet18 & bn & 0.0016 & 3 & -0.03 [-0.15, 0.14] \\
+resnet18 & gn & 0.0016 & 3 & 0.31 [0.10, 0.54] \\
+simplecnn & none & 0.001 & 3 & 0.03 [0.01, 0.06] \\
+simplecnn & none & 0.0011 & 3 & 0.04 [0.02, 0.07] \\
+simplecnn & none & 0.0012 & 3 & 0.05 [0.02, 0.07] \\
+simplecnn & none & 0.0013 & 3 & 0.05 [0.02, 0.07] \\
+simplecnn & none & 0.0014 & 3 & 0.06 [0.03, 0.09] \\
+simplecnn & none & 0.0015 & 10 & 0.04 [-0.02, 0.08] \\
+\bottomrule
+\caption{Mass-slope $\alpha$ for drift magnitude $D$ vs mass $M$ at certified $dt^\ast$. Per-seed slopes use symmetric $\{0.5,2.0\}$ when available, else OLS; we report mean $\alpha$ with bootstrap 95\% CIs across seeds.}
+\label{tab:mass_slope_alpha}
+\end{tabular}
+\end{table}
+
+
+
+

@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\caption{Small-$\dt$ acceptance summary (ResNet-18). Medians across seeds with IQR in parentheses.
+NEG--$\dt$ round-trip and $\Omega$-invariance are lower-is-better.}
+\label{tab:rtvol_accept}
+\setlength{\tabcolsep}{6pt}
+\sisetup{round-mode=places,round-precision=3,detect-weight=true}
+\begin{tabular}{l l l}
+\toprule
+\textbf{Condition} & \textbf{Round-trip} $\downarrow$ & $\boldsymbol{\Omega}$\textbf{-invariance} $\downarrow$\\
+\midrule
+GN (32g)   & 5.7e-05 (1.4e-05) & 0.00256 (2.8e-05) \\
+BN-freeze  & 0.000155 (2.9e-05) & 0.00255 (1.4e-04) \\
+BN(train)  & 0.000166 (1.4e-05) & 0.00237 (6.7e-04) \\
+\bottomrule
+\end{tabular}
+\end{table}

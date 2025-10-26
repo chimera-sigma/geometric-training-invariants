@@ -1,0 +1,83 @@
+# LaTeX auxiliary files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+*.idx
+*.ilg
+*.ind
+*.nav
+*.snm
+*.vrb
+
+# LaTeX build directories
+paper/build/
+paper/out/
+paper/.cache/
+
+# Backup files
+*.bak
+*.backup
+*.dashesbak
+*.bak2
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+.directory
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+*.sublime-*
+
+# Python (if adding code later)
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+*.so
+.env
+.venv
+env/
+venv/
+pip-log.txt
+pip-delete-this-directory.txt
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Compressed files (except releases)
+*.zip
+*.tar.gz
+*.rar
+!releases/*.zip
+
+# Build scripts (platform-specific)
+*.ps1
+*.bat
+
+# Temporary files
+*.tmp
+*.temp
+temp/
+tmp/
+
+# PDFs (except final)
+paper/*.pdf
+!paper/main.pdf

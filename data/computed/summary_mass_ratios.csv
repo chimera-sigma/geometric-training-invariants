@@ -1,0 +1,16 @@
+condition,mass,dt_zero_ratio_vs_M1
+resnet18_bn,0.5,2.2582236847300803
+resnet18_bn,1.0,1.0
+resnet18_bn,2.0,0.9663663275677796
+resnet18_bnfreeze200,0.5,1.0240567267271317
+resnet18_bnfreeze200,1.0,1.0
+resnet18_bnfreeze200,2.0,0.8827418135307415
+resnet18_gn32,0.5,1.112141268922719
+resnet18_gn32,1.0,1.0
+resnet18_gn32,2.0,1.0820581983950706
+scnn_bn,0.5,1.5473811521653695
+scnn_bn,1.0,1.0
+scnn_bn,2.0,
+scnn_nobn,0.5,0.7075670665078269
+scnn_nobn,1.0,1.0
+scnn_nobn,2.0,1.4451045268417027

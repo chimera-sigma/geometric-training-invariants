@@ -1,0 +1,92 @@
+\section{The Quasi-Symplectic Training Regime}
+\label{sec:framework}
+
+Before presenting measurements, we establish the conceptual framework: what it means for training
+to operate \emph{quasi-symplectically}\footnote{We use ``quasi-symplectic regime'' to denote an empirically
+observed operating region exhibiting near-reversibility, low $\varepsilon_{\Omega}$, and approximately
+conserved shadow energy, without claiming formal quasi-symplectic structure in the numerical-analysis sense.},
+what properties this regime exhibits, and what breaks it.
+This section provides the physical picture; \S\ref{sec:methods} operationalizes it via computable probes,
+and \S\ref{sec:results} reports measurements.
+
+\subsection{Phase-space formulation of training}
+Neural training can be cast as evolution in phase-space $(\theta,p)$ with conjugate momenta $p$.
+Under leapfrog with weak damping and stochastic forcing,
+\begin{align}
+\dot{\theta} &= M^{-1}p, \\
+\dot{p}      &= -\nabla_\theta V(\theta) - \gamma\,p + \sqrt{2\gamma/\beta}\,\eta(t),
+\end{align}
+where $V(\theta)$ is the empirical loss, $M$ is a (diagonal, layerwise) mass matrix, $\gamma$ is weak
+damping, and $\eta(t)$ denotes minibatch noise. In the small-$\dt$/weak-$\gamma$ limit, this behaves as a
+perturbed Hamiltonian flow for $H(\theta,p)=\tfrac12 p^\top M^{-1}p + V(\theta)$; the separable
+structure $H=K(p)+V(\theta)$ admits leapfrog's kick-drift-kick split.
+
+\subsection{Shadow Hamiltonian and modified energy}
+Symplectic integrators conserve a modified (shadow) Hamiltonian $\tilde H$ to high order in $\dt$:
+$\tilde H = H + \dt^2 H_2 + \dt^4 H_4 + \mathcal{O}(\dt^6)$. Three perturbations drive drift in $\tilde H$:
+(i) geometric truncation $\mathcal{O}(\dt^3)$, (ii) stochastic diffusion $\mathcal{O}(\dt^2\sigma^2)$, and
+(iii) weak dissipation $\mathcal{O}(\gamma\,\dt)$. The \emph{quasi-symplectic band} is the narrow small-$\dt$ window
+where these terms balance at small magnitude so that $|\mathrm{d}\tilde H/\mathrm{d}t|$ remains small; outside
+this band, drift grows and trajectories behave dissipatively.
+
+\subsection{Three geometric invariants (probes)}
+\paragraph{Time-reversal symmetry.}
+We measure the symmetric round-trip error
+\[
+\NEGdt \;=\; \frac{\|\theta_{\mathrm{rt}}-\theta_0\|_2}{\|\theta_0\|_2},
+\]
+after $T$ forward leapfrog steps, momentum flip $p\!\to\!-p$, and $T$ steps with $\dt\!\to\!-\dt$ (or an
+explicit reverse map). In the certified regime, $\NEGdt\!\sim\!10^{-4}$; in dissipative regimes it is orders larger.
+
+\paragraph{Phase-space volume preservation.}
+On a random paired-subspace in $(\theta,p)$ we estimate the Jacobian $J$ of one step and compute the
+normalized $\Omega$-invariance error
+\[
+\eOmega \;=\; \frac{\|J^\top \Omega J - \Omega\|_F}{\sqrt{2q}},
+\qquad
+\Omega=\begin{bmatrix}0&I\\[-2pt]-I&0\end{bmatrix}.
+\]
+(For the canonical symplectic form on a $2q$-dimensional paired subspace we have
+$\|\Omega\|_F=\sqrt{2q}$, so this definition is equivalent to scaling by $\|\Omega\|_F$.)
+We also report the Euclidean log-volume $\tfrac12\log\det(J^\top J)$ on the same subspace for intuition
+(necessary but not sufficient; not gated).
+
+\paragraph{Modified-energy drift.}
+Let $\Delta H$ be the per-step change; the primary stability observable is
+$D=\mathrm{median}_{\text{last 20\%}}|\Delta H|$. For signed drift we interpolate the zero-crossing
+$dt_{\text{zero}}$ when present.
+
+\subsection{Mass scaling and canonical time}
+Mass rescales canonical time via $\dot{\theta}=M^{-1}p$, so $D(M)$ and (when present) $dt_{\text{zero}}$
+depend on $M$. We summarize drift sensitivity with the log--log \emph{mass-slope}
+\[
+\alpha(\dt) \;=\; \frac{\log D(2.0)-\log D(0.5)}{\log 4},
+\]
+aggregated with bootstrap CIs across seeds. In separable Hamiltonian flows, $dt_{\text{zero}}\propto\sqrt{M}$.
+
+\subsection{What breaks the structure}
+The regime presumes a \emph{stationary} update map. BN in training mode makes the step depend on
+the batch micro-state via online $(\mu,\sigma)$ updates, $F_{\dt}^{\text{BN}}(\theta,p;b_t)$, which breaks time
+symmetry and local volume preservation unless $b_t$ is replayed. Replacing BN with GN or
+\emph{calibrate-then-freeze BN} removes the coupling and restores a fixed map; in that setting leapfrog
+expresses its conservative character (low \NEGdt, low \eOmega, small $D$). A BN-momentum dose-response
+in \Cref{sec:results} provides a causal check.
+
+\paragraph{Scope: non-separable flows.}
+Where $H(\theta,p)$ is fully non-separable with strong $\theta$-$p$ coupling, explicit separable splittings
+(e.g., leapfrog) are not structure-optimal; implicit midpoint or specialized non-separable splittings
+are preferable. A systematic comparison is beyond our scope here.
+
+\subsection{Contrast: dissipative vs.\ quasi-conservative design}
+First-order optimizers (SGD/Adam/AdamW) are dissipative by design (irreversible, volume-contracting,
+positive drift slopes) and typically 2--3$\times$ cheaper per step. Symplectic leapfrog incurs overhead
+(momentum storage, mid-step gradients) but can access a quasi-conservative regime with reversibility,
+local volume preservation, and low drift. These are \emph{different regimes}; which is preferable depends
+on whether geometric properties justify per-step cost for a given task.
+
+\subsection{Summary: what we measure and why}
+In the quasi-symplectic band, steps are nearly reversible (low \NEGdt), locally symplectic (low \eOmega),
+and low-drift (small $D$), with interpretable mass sensitivity via $D(M)$ and, when present,
+$dt_{\text{zero}}$. Batch-coupled normalization breaks these invariants; removing the coupling restores them.
+The remainder of the paper implements these probes (\S\ref{sec:methods}) and demonstrates the
+regime in practice (\S\ref{sec:results}).

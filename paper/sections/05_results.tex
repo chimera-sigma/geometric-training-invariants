@@ -1,0 +1,116 @@
+﻿\section{Results}\label{sec:results}
+
+\subsection{Certification at small step size}
+Before comparing normalization conditions, we first \emph{certify} that the training step operates
+inside the small-$\dt$ quasi-symplectic band using two structural probes:
+(i) a symmetric round-trip test (\NEGdt) and
+(ii) a paired-subspace $\Omega$-invariance check that tests $J^\top\Omega J \approx \Omega$ on randomly
+chosen canonical pairs in phase-space.
+As shown in \Cref{fig:accept_probes}, when probes run in \texttt{eval} mode (Table~1), 
+all three conditions satisfy the structural gates at small $\dt$. However, during actual 
+training, \textbf{BN(train)} exhibits non-stationary behavior: the BN-drift sentry reports 
+non-zero running-statistics motion, and tail-median $|\Delta H|$ is amplified relative to 
+\textbf{GN} and \textbf{BN-freeze} (\Cref{fig:bn_groups_dt0025}), consistent with a 
+batch-coupled, history-dependent map that breaks geometric structure outside the eval-mode 
+probe context. The corresponding acceptance summary (\NEGdt, \eOmega) appears in 
+\Cref{tab:rtvol_accept}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.46\linewidth]{fig_rtnegdt_per_seed.png}\hfill
+  \includegraphics[width=0.46\linewidth]{fig_omega_per_seed.png}
+  \caption{\textbf{Acceptance probes at small $\dt$.}
+  Left: \NEGdt\ round-trip error (lower is better).
+  Right: paired-subspace $\Omega$-invariance error $\varepsilon_\Omega$ (lower is better), normalized as
+$\varepsilon_\Omega=\lVert J^\top\Omega J - \Omega\rVert_F/\sqrt{2q}$ (Methods; $q=16$).
+  All conditions pass eval-mode gates; \textbf{BN(train)} breaks structure during training (see text).}
+  \label{fig:accept_probes}
+\end{figure}
+
+\begin{minipage}{\linewidth}
+\centering
+\input{./tables/rtvol_accept}
+\vspace{0.25em}
+\footnotesize
+\emph{Note.} Probes run in \texttt{eval} mode. BN(train) can show slightly lower NEG--$\dt$ here because its
+running statistics match the current distribution; during training, $\varepsilon_\Omega$ and BN-drift still
+diagnose broken structure. $\varepsilon_{\Omega}$ is normalized as
+$\varepsilon_{\Omega}= \lVert J^\top \Omega J - \Omega \rVert_F/\sqrt{2q}$ with $q=16$ (see Methods).
+\end{minipage}
+
+\subsection{Batch coupling destroys structure; decoupling restores it}
+\textbf{BN(train)} injects a batch-dependent, history-sensitive normalization field that renders the
+step map effectively non-stationary and non-invertible in $(\theta,p)$ without the batch micro-state.
+Replacing BN with \textbf{GN} (no batch coupling) or \textbf{calibrate-then-freeze BN} removes this moving
+field and restores a fixed map; in that setting the leapfrog discretization expresses its conservative
+character (low drift, near-reversibility, pocket-free).
+At fixed small step size ($\dt=0.0025$), tail-median $|\Delta H|$ is lowest for \textbf{GN} and \textbf{BN-freeze}, and
+largest for \textbf{BN(train)}; the BN-drift sentry flags large BN-state motion only under BN(train).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.70\linewidth]{fig_bn_groups_tail_median_drift_dt0025.png}
+  \caption{\textbf{ResNet-18 @ $\dt=0.0025$.}
+  Tail-median $|\Delta H|$ (mean $\pm$ 95\% CI over seeds). \textbf{GN} and \textbf{BN-freeze} are stationary
+  (BN sentry $=0$); \textbf{BN(train)} shows amplified drift and large BN-state motion.}
+  \label{fig:bn_groups_dt0025}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.80\linewidth]{fig_bn_groups_abs_drift_traces_dt0025.png}
+  \caption{\textbf{Per-group drift traces} (median across seeds) at $\dt=0.0025$.
+  BN(train) exhibits consistently larger drift over the epoch.}
+  \label{fig:bn_traces_dt0025}
+\end{figure}
+
+\subsection{Phase~3: BN momentum dose-response (causal intervention)}
+To test the mechanism directly, we run the probes with BN in \texttt{train} mode and sweep the
+running-statistics EMA decay ($0.00\to0.99$). As decay increases (slower statistics, closer to frozen),
+\NEGdt\ and \eOmega\ \emph{improve monotonically}, and drift magnitude stabilizes---yielding a clean dose-response
+(\Cref{fig:phase3}). The consolidated summary with bootstrap 95\% CIs is given in
+\Cref{tab:phase3_summary}.
+
+\input{tables/phase3_summary}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.32\linewidth]{phase3_negdt.png}\hfill
+  \includegraphics[width=0.32\linewidth]{phase3_omega.png}\hfill
+  \includegraphics[width=0.32\linewidth]{phase3_drift.png}
+  \caption{\textbf{BN momentum dose--response (Phase~3).}
+  Increasing EMA decay (slower BN updates) improves \NEGdt\ and \eOmega\ while stabilizing tail-median drift,
+  consistent with batch coupling as the mechanism that breaks quasi-symplectic behavior.}
+  \label{fig:phase3}
+\end{figure}
+
+
+\subsection{Mass scaling and architecture sensitivity}
+We quantify mass sensitivity via the drift-magnitude separation $D(M)$ (tail-median $|\Delta H|$) and
+the log--log \emph{mass-slope}
+\[
+\alpha(\dt)=\frac{\log D(2.0)-\log D(0.5)}{\log 4}\,,
+\]
+computed per $(\text{arch},\text{norm},\dt,\text{seed})$ and aggregated with bootstrap CIs across seeds.
+In \textbf{SimpleCNN} (no BN), the supportive observable $dt_{\text{zero}}$ obeys $dt_{\text{zero}}\propto\sqrt{M}$.
+In \textbf{ResNet-18}, $dt_{\text{zero}}$ is horizon-insensitive, yet $D(M)$ separates systematically
+(captured by $\alpha(\dt)$); see \Cref{fig:alpha_dt,tab:mass_slope_alpha}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.78\linewidth]{fig_mass_slope_alpha.png}
+  \caption{\textbf{Mass-slope $\alpha(\dt)$.} Bootstrap mean and 95\% CI of the log--log slope of drift magnitude
+  across $M\in\{0.5,1.0,2.0\}$. A dashed zero baseline provides visual reference.}
+  \label{fig:alpha_dt}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Mass-slope $\alpha(\dt)$ summary.} Per-condition means and 95\% CIs across seeds, using
+  symmetric $\{0.5,2.0\}$ when available, else OLS over available masses.}
+  \label{tab:mass_slope_alpha}
+  \input{tables/mass_slope_alpha_all}
+\end{table}
+
+
+

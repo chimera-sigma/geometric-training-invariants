@@ -1,0 +1,21 @@
+\
+% -- Begin snippet: BN-live vs BN-freeze vs GN @ dt=0.0025 --
+\subsection*{Normalization and geometric stability (dt=0.0025)}
+\noindent We compare BatchNorm in live mode, calibrated-and-frozen BatchNorm, and GroupNorm on ResNet-18 at a fixed small step size. Tail-median $|\Delta H|$ (train) is lowest for GN and BN-freeze, while live BN shows amplified drift and large BN-state motion, consistent with a non-stationary training map.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.7\linewidth]{figs/fig_bn_groups_tail_median_drift_dt0025.png}
+  \caption{Tail-median $|\Delta H|$ by normalization at $\mathrm{d}t=0.0025$ (bars show 95\% CI over seeds).}
+  \label{fig:bn_groups_tailmedian}
+\end{figure}
+\input{tables/tab_bn_groups_tail_median_dt0025.tex}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.7\linewidth]{figs/fig_bn_groups_abs_drift_traces_dt0025.png}
+  \caption{Median $|\Delta H|$ (across seeds) over training iterations at $\mathrm{d}t=0.0025$. BN (live) exhibits consistently larger drift.}
+  \label{fig:bn_groups_traces}
+\end{figure}
+% -- End snippet --
+
+
+

@@ -1,0 +1,36 @@
+﻿\section{Conclusion}
+
+Reversibility and modified-energy diagnostics reveal a \emph{quasi-symplectic} structure in neural
+training under small-$\mathrm{d}t$ leapfrog. Batch Normalization in training mode breaks this structure by
+coupling updates to batch microstates; removing that coupling via \textbf{GroupNorm} or
+\textbf{calibrate-then-freeze BN} restores low-drift, near-reversible dynamics with locally preserved
+phase-space volume. Our acceptance probes (NEG-$\mathrm{d}t$ round-trip and paired-subspace
+$\Omega$-invariance) certify this regime at small step sizes. In SimpleCNN without BN, the supportive
+observable $dt_{\mathrm{zero}}$ exhibits the predicted $\sqrt{M}$ scaling; in ResNet-18, $dt_{\mathrm{zero}}$
+is horizon-insensitive, yet \emph{drift magnitude} $D(M)$ separates systematically, captured by the
+mass-slope $\alpha(\mathrm{d}t)$.
+
+\paragraph{Mechanism.}
+Running probes with BN in \texttt{train} mode and sweeping the running-stat EMA decay yields a graded,
+monotonic stabilization: as decay increases (slower statistics), NEG-$\mathrm{d}t$, $\varepsilon_\Omega$, and
+drift magnitude move toward the stationary GN/BN-freeze baseline, direct evidence that \emph{batch coupling}
+causally degrades (and its slowdown restores) geometric structure.
+
+\paragraph{Implications.}
+Treat training as \emph{trajectory design}: (i) make the map stationary (GN or BN-freeze), (ii) gate small-$\mathrm{d}t$
+runs with fast acceptance probes, and (iii) operate near $dt_{\mathrm{zero}}$ when present or along minima of $D(M)$
+to reduce drift and cap engagement. Under these conditions, the trajectory, not just the endpoint, becomes the
+object of study.
+
+\paragraph{Limitations and outlook.}
+Claims are local in $\mathrm{d}t$ and horizon; the quasi-symplectic band is a narrow window where leapfrog's truncation
+($\propto\mathrm{d}t^{3}$), minibatch diffusion ($\propto\mathrm{d}t^{2}\sigma^{2}$), and weak damping ($\propto\gamma\,\mathrm{d}t$)
+balance at leading order. The $\Omega$-invariance is a finite-difference, paired-subspace diagnostic that aligns with
+reversibility and drift but is not a formal proof; Euclidean log-volume remains supportive. Extending horizons,
+broadening observables (e.g., momentum norms, drift variance, spectral diagnostics), and repeating across
+architectures/datasets should refine the band and can unmask mass effects in deeper nets.
+
+\paragraph{Reproducibility.}
+All probes (NEG-$\mathrm{d}t$, $\Omega$-invariance), the BN-drift sentry, and manifest logging (including resolved
+probe BN mode) are implemented in our patched trainer and used to produce the reported assets.\footnote{See the
+patched \texttt{train\_symplectic\_rtvol.py} for the reversible-test context and probes.}

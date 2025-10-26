@@ -1,0 +1,22 @@
+% -- Acceptance probes snippet (drop into Results) --
+\subsection{Certification at small step size}
+Before comparing normalization conditions, we \emph{certify} the small-$\mathrm{d}t$ regime with two symmetry probes:
+(i) a symmetric round-trip test (NEG-$\mathrm{d}t$), and (ii) a paired-subspace $\Omega$-invariance check that tests
+$J^\top \Omega J \approx \Omega$ on randomly chosen canonical pairs in phase-space. Under \textbf{BN-freeze} or
+\textbf{GN}, both probes pass across seeds; \textbf{BN(train)} fails, consistent with its batch-coupled, history-dependent map.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.46\linewidth]{figs/fig_rtnegdt_per_seed.png}\hfill
+  \includegraphics[width=0.46\linewidth]{figs/fig_omega_per_seed.png}
+  \caption{\textbf{Acceptance probes at small $\mathrm{d}t$.}
+  Left: round-trip error (reverse-map and NEG-$\mathrm{d}t$) per seed; acceptance lines at $2\times 10^{-4}$
+  and $5\times 10^{-4}$ shown.
+  Right: paired-subspace $\Omega$-invariance error $\|J^\top\Omega J - \Omega\|_F/\|\Omega\|_F$
+  with acceptance line at $5\times 10^{-3}$.}
+  \label{fig:accept_probes}
+\end{figure}
+
+\input{tables/tab_rtvol_accept.tex}
+
+

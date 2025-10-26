@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lllcc}
+\toprule
+Arch & Norm & $dt$ & $n_{\mathrm{seeds}}$ & $\alpha$ (95\% CI) \\
+\midrule
+resnet18 & gn & 0.0013 & 10 & -0.25 [-0.47, -0.09] \\
+resnet18 & bn & 0.0014 & 10 & -0.10 [-0.18, -0.02] \\
+\bottomrule
+\caption{Mass-slope $\alpha$ for drift magnitude $D$ vs mass $M$ at certified $dt^\ast$. Per-seed slopes use symmetric $\{0.5,2.0\}$ when available, else OLS; we report mean $\alpha$ with bootstrap 95\% CIs across seeds.}
+\label{tab:mass_slope_alpha}
+\end{tabular}
+\end{table}
+
+
+
+
